@@ -2,17 +2,22 @@ package com.andersonrocha.applistatarefas
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.andersonrocha.applistatarefas.database.TarefaDAO
 import com.andersonrocha.applistatarefas.databinding.ActivityMainBinding
+import com.andersonrocha.applistatarefas.model.Tarefa
 
 class MainActivity : AppCompatActivity() {
 
     private val binding by lazy {
         ActivityMainBinding.inflate(layoutInflater)
     }
+
+    private var listaTarefas = emptyList<Tarefa>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +32,16 @@ class MainActivity : AppCompatActivity() {
         binding.fabAdicionar.setOnClickListener {
             val intent = Intent(this, AdicionarTarefaActivity::class.java)
             startActivity(intent)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val tarefaDAO = TarefaDAO(this)
+        listaTarefas = tarefaDAO.listar()
+
+        listaTarefas.forEach {tarefa ->
+            Log.i("info_db", "${tarefa.descricao}\n")
         }
     }
 }
